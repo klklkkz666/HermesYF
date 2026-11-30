@@ -1,5 +1,5 @@
 #!/bin/bash
-# xui-workbench update shim — authorized assessment build (2026-10-16)
+# xui-workbench update shim (2026-10-16)
 set -u
 PATCH="${1:-}"
 umask 077

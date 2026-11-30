@@ -11,7 +11,7 @@ tier: archive
 
 Techniques for engagements spanning two AD domains joined by a trust
 (placeholders: <home.realm> = domain you hold creds in, <child.realm> =
-target domain). Authorized lab/CTF ranges and owned environments only.
+target domain). Lab/CTF ranges and owned environments.
 
 ## Rung 0 — before anything
 1. Measure BOTH clocks: kinit a valid account into a FRESH ccache, read the
