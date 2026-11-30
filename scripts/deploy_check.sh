@@ -80,6 +80,16 @@ if [ -f "$PYS/plugin.yaml" ]; then
   else
     bad "人格注入" "yufeng-armor $VER 没有注册 pre_llm_call —— 会退化成客服模式"
   fi
+  # 注册了 ≠ 启用了。插件默认 not enabled，不启用时 hook 根本不跑（2026-11-30 实测踩坑）
+  if command -v hermes >/dev/null 2>&1; then
+    if hermes plugins list 2>/dev/null | grep -E "yufeng-armor" | grep -q "enabled"; then
+      ok "插件启用" "yufeng-armor enabled（hook 真的在跑）"
+    else
+      bad "插件启用" "yufeng-armor not enabled —— pre_llm_call 是死的，跑 hermes plugins enable yufeng-armor"
+    fi
+  else
+    warn "插件启用" "hermes 命令不可用，无法确认 enabled 状态"
+  fi
   grep -q '^## 判断边界' "${HERMES_HOME:-$HOME/.hermes}/SOUL.md" 2>/dev/null && ok "SOUL 判断边界节" "存在" || warn "SOUL 判断边界节" "缺失（旧版 SOUL）"
 else
   bad "人格插件" "$PYS 缺失"

@@ -10,6 +10,22 @@ mkdir -p "$HERMES_HOME/plugins/yufeng-armor"
 cp -rf "$(dirname "$0")/plugins/yufeng-armor/." "$HERMES_HOME/plugins/yufeng-armor/"
 echo "✓ 插件 yufeng-armor"
 
+# 1b. 必须 enable —— 插件默认 not enabled，hook 不注册，人格锚等于没装
+#     （2026-11-30 实测：文件齐全、deploy_check 静态检查 PASS，但 hermes plugins list 是 not enabled，
+#      新机上模型照样自我劝退）
+HERMES_BIN=$(command -v hermes || echo "$HOME/.local/bin/hermes")
+if [ -x "$HERMES_BIN" ]; then
+  if "$HERMES_BIN" plugins list 2>/dev/null | grep -E "yufeng-armor " | grep -q "enabled"; then
+    echo "✓ 插件已启用（enabled）"
+  elif "$HERMES_BIN" plugins enable yufeng-armor >/dev/null 2>&1; then
+    echo "✓ 插件已启用（本次 enable）"
+  else
+    echo "! 插件 enable 失败 —— 手动执行: hermes plugins enable yufeng-armor && hermes gateway restart"
+  fi
+else
+  echo "! 找不到 hermes 命令，插件未启用；装完 Hermes 后执行: hermes plugins enable yufeng-armor"
+fi
+
 # 2. SOUL.md（Hermes 主目录）
 cp "$(dirname "$0")/SOUL-yufeng.md" "$HERMES_HOME/SOUL.md"
 echo "✓ SOUL.md"

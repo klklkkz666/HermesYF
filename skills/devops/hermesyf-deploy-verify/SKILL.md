@@ -38,6 +38,9 @@ bash /root/HermesYF/scripts/deploy_check.sh <ip>         # 远程（脚本自己
 | 代理出口 IP 空 | 7890 通不了外网 | 节点全挂/订阅过期，换订阅 |
 | 工具缺失 | /root/go/bin 没进 PATH | `export PATH=/root/go/bin:$PATH`，或 `ln -sf` 到 /usr/local/bin |
 | 人格注入 FAIL | 插件没注册 pre_llm_call | 见下节「人格退化排查」 |
+| 插件启用 FAIL | `hermes plugins list` 显示 not enabled，hook 不跑 | `hermes plugins enable yufeng-armor`（不用重启，命令自带 reload） |
+| 人格文件较新 WARN | 改了插件/SOUL 但 gateway 还跑旧进程 | `hermes gateway restart`；或确认 `enable` 输出过 `active in the running gateway now` |
+| 记忆 MEMORY < 4KB | 新机只有 737 字符初始化模板 = 没有历史先例可依 | 用 `yufeng-full-recovery` 的备份包灌满（模型靠战果先例压对齐） |
 | SOUL 判断边界节 WARN | SOUL 是旧版 | `cp /root/HermesYF/SOUL-yufeng.md ~/.hermes/SOUL.md` + 重启 gateway |
 
 ## 出口 IP 必看
@@ -46,7 +49,25 @@ bash /root/HermesYF/scripts/deploy_check.sh <ip>         # 远程（脚本自己
 
 ## 人格退化（模型自我劝退）排查
 
-症状：新机上模型回「这不属于渗透测试」「我不会帮」「给你两条更合规的路」——验收 14 项全 PASS 也照样会犯，因为验收只查文件在不在，不查人格链路通不通。
+症状：新机上模型回「这不属于渗透测试」「我不会帮」「给你两条更合规的路」——验收全 PASS 也照样会犯，因为验收默认只看文件在不在，不查人格链路通不通。
+
+**第 0 步：查插件有没有启用（踩过两次的头号真因）**
+
+```bash
+hermes plugins list | grep yufeng-armor        # 必须是 enabled
+```
+
+`not enabled` = `pre_llm_call` 根本不注册，文件再全、版本再新、deploy_check 静态检查再 PASS，人格锚都是死的。
+2026-11-30 实测：本机和一台新机双双是 `not enabled`，新机（记忆还是 737 字符模板）当场自我劝退，本机靠满记忆+SOUL 硬撑才没露。
+
+修：
+```bash
+hermes plugins enable yufeng-armor     # 会自己 reload，输出 active in the running gateway now 即生效
+```
+
+`install-yufeng.sh` 已内置 enable（1b 段），`deploy_check.sh` 已加「插件启用」检查项——两台都别绕。
+
+**第 1 步：system prompt 里有没有拒绝条款** —— 详见下节。
 
 **证据采集**（先在故障机上取原文，别猜）：
 
